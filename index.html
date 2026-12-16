@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101a20">
+  <meta name="theme-color" content="#143a68">
   <meta name="description" content="Consulte o clima agora, acompanhe a previsão por hora e salve suas cidades favoritas.">
   <title>Clima — previsão para o seu dia</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,6 +41,11 @@
         <button id="favoriteBtn" class="favorite-button" type="button" aria-label="Salvar cidade favorita" title="Salvar cidade favorita">☆</button>
       </div>
 
+      <section class="daily-section" aria-labelledby="dailyTitle">
+        <div class="section-heading"><div><p class="eyebrow">OLHE A SEMANA</p><h2 id="dailyTitle">Próximos 7 dias</h2></div><span class="section-note">Máximas e mínimas</span></div>
+        <div id="dailyForecast" class="daily-list"><p class="empty-state">A previsão da semana aparecerá aqui.</p></div>
+      </section>
+
       <section class="forecast-section" aria-labelledby="forecastTitle">
         <div class="section-heading"><div><p class="eyebrow">PLANEJE SEU DIA</p><h2 id="forecastTitle">Próximas horas</h2></div><span class="section-note">Temperatura e chance de chuva</span></div>
         <div id="hourly" class="hourly-list"><p class="empty-state">A previsão por hora aparecerá aqui.</p></div>
@@ -55,6 +60,10 @@
           <article class="detail-card"><span class="detail-symbol">☂</span><div><p>Chance de chuva</p><strong id="rain">—%</strong></div></article>
           <article class="detail-card"><span class="detail-symbol">☁</span><div><p>Nebulosidade</p><strong id="cloud">—%</strong></div></article>
           <article class="detail-card"><span class="detail-symbol">◉</span><div><p>Índice UV</p><strong id="uv">—</strong></div></article>
+          <article class="detail-card"><span class="detail-symbol">◍</span><div><p>Qualidade do ar</p><strong id="airQuality">—</strong><small id="airLabel">Aguardando dados</small></div></article>
+          <article class="detail-card"><span class="detail-symbol">↗</span><div><p>Nascer do sol</p><strong id="sunrise">—</strong></div></article>
+          <article class="detail-card"><span class="detail-symbol">↘</span><div><p>Pôr do sol</p><strong id="sunset">—</strong></div></article>
+          <article class="detail-card"><span class="detail-symbol">⌁</span><div><p>Pressão</p><strong id="pressure">— <small>hPa</small></strong></div></article>
         </div>
       </section>
 

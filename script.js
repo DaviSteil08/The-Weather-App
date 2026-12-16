@@ -14,7 +14,9 @@ const el = {
   high: document.getElementById('high'), low: document.getElementById('low'), feels: document.getElementById('feelsLike'), humidity: document.getElementById('humidity'),
   wind: document.getElementById('wind'), cloud: document.getElementById('cloud'), rain: document.getElementById('rain'), uv: document.getElementById('uv'),
   updated: document.getElementById('updated'), hourly: document.getElementById('hourly'), favorites: document.getElementById('favorites'), favoriteBtn: document.getElementById('favoriteBtn'),
-  error: document.getElementById('errorMessage'), canvas: document.getElementById('fx')
+  error: document.getElementById('errorMessage'), canvas: document.getElementById('fx'),
+  airQuality: document.getElementById('airQuality'), airLabel: document.getElementById('airLabel'),
+  sunrise: document.getElementById('sunrise'), sunset: document.getElementById('sunset'), pressure: document.getElementById('pressure')
 };
 
 const ctx = el.canvas.getContext('2d');
@@ -31,6 +33,7 @@ function loadFavorites() {
 // Cidade digitada: sugestões respeitam a última consulta e usam coordenadas, não nomes ambíguos.
 let debounceTimer;
 el.input.addEventListener('input', () => {
+  state.manualSearch = true;
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(fetchSuggestions, 260);
 });
@@ -81,8 +84,8 @@ async function getWeather(place) {
     const params = new URLSearchParams({
       latitude: city.latitude, longitude: city.longitude, timezone: city.timezone,
       current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,cloud_cover,pressure_msl,wind_speed_10m,weather_code',
-      hourly: 'temperature_2m,apparent_temperature,precipitation_probability,relative_humidity_2m,cloud_cover,weather_code',
-      daily: 'weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset', forecast_days: 1
+      hourly: 'temperature_2m,apparent_temperature,precipitation_probability,relative_humidity_2m,cloud_cover,weather_code,is_day',
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset', forecast_days: 7
     });
     const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
     if (!response.ok) throw new Error('Não foi possível carregar a previsão agora.');
@@ -118,11 +121,16 @@ function updateUI(data, city) {
   el.cloud.textContent = `${current.cloud_cover}%`;
   el.rain.textContent = `${hourly.precipitation_probability[index] ?? 0}%`;
   el.uv.textContent = uvLabel(daily.uv_index_max[0]);
+  el.sunrise.textContent = daily.sunrise[0]?.slice(11, 16) || '—';
+  el.sunset.textContent = daily.sunset[0]?.slice(11, 16) || '—';
+  el.pressure.innerHTML = `${Math.round(current.pressure_msl)} <small>hPa</small>`;
   const [year, month, day] = data.daily.time[0].split('-').map(Number);
   const localDate = new Date(Date.UTC(year, month - 1, day, 12));
   el.updated.textContent = `Atualizado às ${current.time.slice(11, 16)} · ${city.admin1 ? `${city.admin1}, ` : ''}${city.country}`;
   document.getElementById('todayLabel').textContent = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(localDate).toLocaleUpperCase('pt-BR');
   renderHourly(hourly, index, data.timezone);
+  renderDaily(daily);
+  fetchAirQuality(city, state.requestId);
   document.body.dataset.weather = weather.theme;
   state.effect = weather.effect;
   renderFavorites(); updateFavoriteButton(); showError('');
@@ -142,14 +150,52 @@ function weatherInfo(code, isDay) {
 
 function uvLabel(value) { if (value == null) return '—'; if (value <= 2) return `${value} · baixo`; if (value <= 5) return `${value} · moderado`; if (value <= 7) return `${value} · alto`; if (value <= 10) return `${value} · muito alto`; return `${value} · extremo`; }
 
-function renderHourly(hourly, start, timezone) {
+function renderHourly(hourly, start) {
   el.hourly.replaceChildren();
   for (let i = start; i < Math.min(start + 8, hourly.time.length); i++) {
     const card = document.createElement('article'); card.className = 'hour-card';
-    const info = weatherInfo(hourly.weather_code[i], true);
+    const info = weatherInfo(hourly.weather_code[i], Boolean(hourly.is_day?.[i]));
     const time = hourly.time[i].slice(11, 16);
     card.innerHTML = `<span class="hour-time">${i === start ? 'Agora' : time}</span><span class="hour-icon" aria-label="${info.label}">${info.icon}</span><span class="hour-temp">${Math.round(hourly.temperature_2m[i])}°</span><p class="hour-rain">☂ ${hourly.precipitation_probability[i] ?? 0}%</p>`;
     el.hourly.append(card);
+  }
+}
+
+function renderDaily(daily) {
+  const target = document.getElementById('dailyForecast');
+  target.replaceChildren();
+  const lows = daily.temperature_2m_min.slice(0, 7), highs = daily.temperature_2m_max.slice(0, 7);
+  const minTemp = Math.min(...lows), maxTemp = Math.max(...highs), span = Math.max(1, maxTemp - minTemp);
+  daily.time.slice(0, 7).forEach((date, index) => {
+    const [year, month, day] = date.split('-').map(Number);
+    const dayDate = new Date(Date.UTC(year, month - 1, day, 12));
+    const name = index === 0 ? 'Hoje' : new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' }).format(dayDate).replace('.', '');
+    const info = weatherInfo(daily.weather_code[index], true);
+    const left = ((lows[index] - minTemp) / span) * 100;
+    const width = Math.max(8, ((highs[index] - lows[index]) / span) * 100);
+    const row = document.createElement('article');
+    row.className = 'daily-row';
+    row.setAttribute('aria-label', `${name}: ${Math.round(lows[index])} a ${Math.round(highs[index])} graus, ${info.label}`);
+    row.innerHTML = `<span class="daily-name">${name}</span><span class="daily-icon" aria-hidden="true">${info.icon}</span><span class="daily-min">${Math.round(lows[index])}°</span><span class="daily-range"><i style="--range-start:${left}%;--range-width:${width}%"></i></span><span class="daily-max">${Math.round(highs[index])}°</span>`;
+    target.append(row);
+  });
+}
+
+async function fetchAirQuality(city, requestId) {
+  el.airQuality.textContent = '…';
+  el.airLabel.textContent = 'Buscando qualidade do ar';
+  try {
+    const params = new URLSearchParams({ latitude: city.latitude, longitude: city.longitude, current: 'european_aqi,pm2_5', timezone: city.timezone });
+    const response = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${params}`);
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    if (requestId !== state.requestId) return;
+    const aqi = Math.round(data.current.european_aqi);
+    const category = aqi <= 20 ? 'Boa' : aqi <= 40 ? 'Razoável' : aqi <= 60 ? 'Moderada' : aqi <= 80 ? 'Ruim' : 'Muito ruim';
+    el.airQuality.textContent = `${aqi} · ${category}`;
+    el.airLabel.textContent = `PM2.5: ${Math.round(data.current.pm2_5)} µg/m³`;
+  } catch {
+    if (requestId === state.requestId) { el.airQuality.textContent = '—'; el.airLabel.textContent = 'Indisponível agora'; }
   }
 }
 

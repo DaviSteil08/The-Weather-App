@@ -1,70 +1,42 @@
-# The-Weather-App
+# Clima — previsão para o seu dia
 
-🌦️ Advanced Weather App
+Aplicação web de previsão do tempo com uma interface azul em glassmorphism, animações leves que acompanham as condições e consulta de cidades por nome ou geolocalização.
 
-Um aplicativo de previsão do tempo moderno, com foco em experiência do usuário, performance e design, inspirado em produtos como Apple Weather e The Weather Channel.
+## Demonstração
 
-Este projeto foi desenvolvido com JavaScript puro, explorando conceitos fundamentais de frontend enquanto implementa funcionalidades reais de aplicações de grande escala.
+https://davisteil08.github.io/The-Weather-App/
 
-# ✨ Funcionalidades
-🔍 Busca inteligente com autocomplete
-Sugestões de cidades em tempo real conforme o usuário digita
-📍 Geolocalização automática (GPS)
-Detecta a localização do usuário ao abrir o app
-🌡️ Dados climáticos em tempo real
-Temperatura atual
-Umidade
-Velocidade do vento
-Cobertura de nuvens
-Probabilidade de chuva
-🌗 Tema dinâmico (dia/noite + clima)
-Interface muda automaticamente com base nas condições reais
-🎞️ Animações visuais com Canvas
-Chuva animada
-Partículas solares
-Fundo dinâmico responsivo
-⭐ Sistema de favoritos
-Salva cidades no navegador (localStorage)
-Acesso rápido com um clique
-⚡ Debounce na busca
-Otimização de performance para evitar requisições desnecessárias
-🎨 UI/UX
-Design inspirado em apps modernos (Apple / iOS)
-Glassmorphism (blur + transparência)
-Micro-interações (hover, animações suaves)
-Layout responsivo e limpo
-Hierarquia visual bem definida
-# 🧠 Tecnologias utilizadas
-HTML5
-CSS3 (Glassmorphism + animações)
-JavaScript (Vanilla JS)
-Canvas API (animações)
-Open-Meteo API (dados climáticos)
-Geocoding API (busca de cidades)
-LocalStorage (persistência de dados)
-⚙️ Conceitos aplicados
-Manipulação de DOM
-Consumo de APIs (fetch)
-Estruturação de código (estado global)
-Debounce e otimização
-Renderização dinâmica de UI
-Separação de responsabilidades (UI / lógica / dados)
-Animações com Canvas
-🎯 Objetivo do projeto
+## Funcionalidades
 
-# Este projeto foi desenvolvido com o objetivo de:
+- Busca de cidades com sugestões e seleção de resultados.
+- Condições atuais, sensação térmica, máximas e mínimas do dia.
+- Previsões para as próximas horas e para sete dias.
+- Umidade, vento, chance de chuva, nebulosidade, UV, nascer e pôr do sol, pressão e qualidade do ar quando disponível.
+- Favoritos guardados neste navegador, inclusive após atualizar a página.
+- Efeitos visuais de sol, chuva, neve e céu noturno em Canvas, suspensos quando a aba fica oculta.
 
-Evoluir habilidades em JavaScript puro
-Criar uma aplicação com cara de produto real
-Demonstrar domínio de frontend sem frameworks
-Construir um projeto relevante para portfólio
-🚀 Possíveis melhorias futuras
-Integração com mapas interativos (Leaflet)
-Previsão para vários dias
-Gráficos mais avançados
-Sistema de login + sincronização de favoritos
-Versão mobile (PWA)
+## Dados e privacidade
 
-# 👨‍💻 Autor
+Os dados de clima, geocodificação e qualidade do ar vêm dos serviços públicos da [Open-Meteo](https://open-meteo.com/). Não é necessária chave de API. A localização do dispositivo só é consultada após a permissão do navegador. Favoritos ficam no `localStorage` do próprio navegador.
 
-Desenvolvido por Davi Steil
+## Tecnologias
+
+HTML5, CSS3, JavaScript, Canvas API, `fetch`, Geolocation API e `localStorage`.
+
+## Executar localmente
+
+```bash
+git clone https://github.com/DaviSteil08/The-Weather-App.git
+cd The-Weather-App
+python -m http.server 8000
+```
+
+Abra http://localhost:8000 e mantenha a conexão com a internet para consultar os serviços meteorológicos. A geolocalização requer HTTPS ou `localhost`; a busca manual funciona sem conceder localização.
+
+## Correção de horários
+
+O serviço fornece horários locais no fuso da cidade consultada. O app usa esses horários diretamente na previsão e não os converte pelo fuso do dispositivo, evitando deslocamentos em cidades de outros fusos.
+
+## Autor
+
+Davi Steil · [GitHub](https://github.com/DaviSteil08) · [LinkedIn](https://www.linkedin.com/in/davi-steil-8a3026309)
