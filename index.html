@@ -1,68 +1,67 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Weather App</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a20">
+  <meta name="description" content="Consulte o clima agora, acompanhe a previsão por hora e salve suas cidades favoritas.">
+  <title>Clima — previsão para o seu dia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
-<body>
-    <canvas id="fx"></canvas>
-
-    <main class="app">
-
-    <header class="header">
-      <div class="search">
-        <input 
-          id="cityInput" 
-          type="text"
-          placeholder="Buscar cidade..."
-          autocomplete="off"
-          aria-label="Buscar cidade"
-        >
-        <button id="searchBtn">Buscar</button>
-      </div>
-
-      <div id="suggestions" class="suggestions"></div>
+<body data-weather="default">
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="Clima, início"><span class="brand-mark">◒</span> clima<span class="brand-dot">.</span></a>
+      <span class="live-label"><i></i> PREVISÃO LOCAL</span>
     </header>
 
-    <section class="center">
-        <div id="icon" class="icon">☀️</div>
-        <div id="temp" class="temp">°C</div>
-        <div id="city" class="city"></div>
+    <section class="weather-panel" id="inicio" aria-live="polite">
+      <div class="search-wrap">
+        <label class="search-box" for="cityInput"><span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="cityInput" type="search" placeholder="Buscar cidade" autocomplete="off" aria-label="Buscar cidade">
+          <button id="searchBtn" class="search-button" type="button">Buscar</button>
+        </label>
+        <div id="suggestions" class="suggestions" role="listbox" aria-label="Cidades encontradas"></div>
+      </div>
+
+      <div class="current-weather">
+        <div class="current-copy">
+          <p class="eyebrow" id="todayLabel">SEU TEMPO, EM TEMPO REAL</p>
+          <h1 id="city">Buscando sua localização…</h1>
+          <p class="condition" id="condition">Veja como está o céu por aí</p>
+          <div class="temperature-line"><span id="temp">—°</span><span class="temperature-range">Máx. <b id="high">—°</b><br>Mín. <b id="low">—°</b></span></div>
+          <p class="updated" id="updated">Aguardando dados do clima</p>
+        </div>
+        <div class="weather-art" aria-hidden="true"><span id="icon" class="weather-icon">☀</span><span class="orb orb-one"></span><span class="orb orb-two"></span></div>
+        <button id="favoriteBtn" class="favorite-button" type="button" aria-label="Salvar cidade favorita" title="Salvar cidade favorita">☆</button>
+      </div>
+
+      <section class="forecast-section" aria-labelledby="forecastTitle">
+        <div class="section-heading"><div><p class="eyebrow">PLANEJE SEU DIA</p><h2 id="forecastTitle">Próximas horas</h2></div><span class="section-note">Temperatura e chance de chuva</span></div>
+        <div id="hourly" class="hourly-list"><p class="empty-state">A previsão por hora aparecerá aqui.</p></div>
+      </section>
+
+      <section class="details-section" aria-labelledby="detailsTitle">
+        <div class="section-heading"><div><p class="eyebrow">ALÉM DA TEMPERATURA</p><h2 id="detailsTitle">Condições agora</h2></div></div>
+        <div class="details-grid">
+          <article class="detail-card"><span class="detail-symbol">◌</span><div><p>Sensação térmica</p><strong id="feelsLike">—°</strong></div></article>
+          <article class="detail-card"><span class="detail-symbol">↗</span><div><p>Vento</p><strong id="wind">— <small>km/h</small></strong></div></article>
+          <article class="detail-card"><span class="detail-symbol">◍</span><div><p>Umidade</p><strong id="humidity">—%</strong></div></article>
+          <article class="detail-card"><span class="detail-symbol">☂</span><div><p>Chance de chuva</p><strong id="rain">—%</strong></div></article>
+          <article class="detail-card"><span class="detail-symbol">☁</span><div><p>Nebulosidade</p><strong id="cloud">—%</strong></div></article>
+          <article class="detail-card"><span class="detail-symbol">◉</span><div><p>Índice UV</p><strong id="uv">—</strong></div></article>
+        </div>
+      </section>
+
+      <section class="favorites-section" aria-labelledby="favoritesTitle"><div class="section-heading"><div><p class="eyebrow">ACESSO RÁPIDO</p><h2 id="favoritesTitle">Suas cidades</h2></div></div><div id="favorites" class="favorites"><p class="empty-state">Salve uma cidade para encontrá-la aqui.</p></div></section>
+      <p class="error-message" id="errorMessage" role="status"></p>
     </section>
-
-    <!-- INFORMAÇÕES -->
-    <section class="cards">
-      <div class="card">
-        💧 <span id="humidity">%</span>
-        <small>Umidade</small>
-      </div>
-
-      <div class="card">
-        💨 <span id="wind"> km/h</span>
-        <small>Vento</small>
-      </div>
-
-      <div class="card">
-        ☁️ <span id="cloud">%</span>
-        <small>Nuvens</small>
-      </div>
-
-      <div class="card">
-        🌧️ <span id="rain">%</span>
-        <small>Chuva</small>
-      </div>
-    </section>
-
-    <section class="chart">
-        <canvas id="chart"></canvas>
-    </section>
-    
-    <section class="favorites" id="favorites"></section>
-
-    </main>
+    <footer>Dados meteorológicos por <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></footer>
+  </main>
 </body>
 </html>
